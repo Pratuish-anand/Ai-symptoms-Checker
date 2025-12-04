@@ -1,0 +1,48 @@
+/* Simple modern UI - responsive and clean */
+:root{
+  --bg:#f6f8fb;
+  --card:#ffffff;
+  --accent:#5b6cff;
+  --muted:#6b7280;
+  --success:#0f9d58;
+  --danger:#ea4335;
+  --shadow: 0 6px 18px rgba(15,23,42,0.08);
+  --radius:12px;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#0f172a;line-height:1.5}
+.container{max-width:1100px;margin:24px auto;padding:0 20px}
+
+/* header */
+.hero{background:linear-gradient(135deg,#eef2ff, #ffffff);padding:28px;border-radius:16px;box-shadow:var(--shadow);margin-bottom:18px}
+.hero h1{margin:0;font-size:28px}
+.hero p{color:var(--muted);margin-top:6px}
+
+/* grid layout */
+.grid{display:grid;grid-template-columns:1fr 420px;gap:18px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+
+/* panels */
+.panel{background:var(--card);padding:18px;border-radius:12px;box-shadow:var(--shadow)}
+.panel h2{margin-top:0}
+
+/* symptom list */
+.symptom-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.symptom{display:flex;align-items:center;padding:8px;border-radius:8px;border:1px solid #eef2ff;cursor:pointer;user-select:none}
+.symptom input{margin-right:8px}
+.symptom-label{font-size:14px;color:#0f172a}
+
+/* buttons */
+.btn{background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+.btn:active{transform:translateY(1px)}
+.btn-ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);}
+
+/* results */
+.results .card{border-radius:10px;padding:12px;margin-bottom:10px;border:1px solid #eef2ff;background:#fcfdff}
+.disease-name{font-weight:700}
+.confidence{float:right;font-weight:700;color:var(--muted)}
+.feature-list{margin:8px 0;padding-left:18px;color:var(--muted)}
+.muted{color:var(--muted)}
+.footer{margin-top:14px;text-align:center;color:var(--muted)}

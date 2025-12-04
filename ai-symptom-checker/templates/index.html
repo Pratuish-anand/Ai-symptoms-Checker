@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Symptoms Assistant Checker</title>
+  <style>
+    /* Reset & base */
+    :root{--bg:#0f1724;--card:#0b1220;--glass:rgba(255,255,255,0.04);--accent:#6c7cff;--accent-2:#00d4ff;--muted:#9aa4c0;--success:#2dd4bf}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:#e6eef8;background:radial-gradient(1200px 600px at 10% 10%, #071025 0%, #081229 10%, var(--bg) 40%), linear-gradient(180deg, rgba(108,124,255,0.06), transparent 30%);padding:36px}
+
+    /* Layout */
+    .wrap{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:start}
+    @media (max-width:1024px){.wrap{grid-template-columns:1fr}}
+
+    /* Header */
+    header.app-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px rgba(108,124,255,0.12)}
+    .logo svg{width:30px;height:30px}
+    .title{line-height:1}
+    .title h1{font-size:18px;letter-spacing:0.2px}
+    .title p{font-size:13px;color:var(--muted)}
+
+    /* Panel */
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:16px;padding:20px;box-shadow: 0 10px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.03)}
+    .panel h2{font-size:16px;margin-bottom:12px}
+    .panel .desc{color:var(--muted);font-size:13px;margin-bottom:12px}
+
+    /* Symptom grid */
+    .symptom-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+    .sym{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);display:flex;align-items:center;gap:10px;cursor:pointer;transition:transform .18s ease, box-shadow .18s ease}
+    .sym input{width:18px;height:18px}
+    .sym:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(12,18,50,0.45)}
+    .sym.checked{background:linear-gradient(90deg, rgba(108,124,255,0.12), rgba(0,212,255,0.06));border:1px solid rgba(108,124,255,0.18)}
+
+    /* Right column - results */
+    .results-box{position:sticky;top:28px}
+    .result-card{padding:14px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.03);margin-bottom:14px}
+    .disease{display:flex;justify-content:space-between;align-items:center}
+    .disease .name{font-weight:700}
+    .badge{background:linear-gradient(90deg,var(--accent),var(--accent-2));padding:6px 10px;border-radius:999px;font-weight:700;color:#081229}
+
+    /* action row */
+    .actions{display:flex;gap:12px;margin-top:14px}
+    .btn{padding:10px 14px;border-radius:12px;border:none;cursor:pointer;font-weight:700}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#081229}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+
+    /* small utilities */
+    .muted{color:var(--muted)}
+    .steps{margin-top:10px;padding-left:18px}
+    .hero-note{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+
+    /* subtle floating illustration */
+    .illustration{position:absolute;right:32px;top:24px;pointer-events:none;opacity:0.06;width:420px}
+
+    /* footer */
+    footer{margin-top:20px;text-align:center;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="logo" aria-hidden>
+        <!-- simple brain icon -->
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3c1.5 0 2.5 1 3 2 .5 1.1 1.6 1.5 2.5 2 .9.5 1.5 1.6 1.5 3 0 1.7-1 3.3-2.5 4.5C15.6 16.6 13.9 17 12 17s-3.6-.4-6-1.5C3.9 13.5 3 11.9 3 10.2c0-1.4.6-2.5 1.5-3 1-.5 2-1 2.5-2C7 4 8 3 9.5 3 10.2 3 11 3 12 3z" fill="#fff"/></svg>
+      </div>
+      <div class="title">
+        <h1>AI Symptoms Assistant</h1>
+        <p>Smart, private, and fast suggestions for your symptoms</p>
+      </div>
+    </div>
+    <div class="hero-note">
+      <div class="muted">Fast check • Non-diagnostic • Local demo</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Left: symptom selector -->
+    <section class="panel">
+      <h2>Tell us what you feel</h2>
+      <p class="desc">Select the symptoms you have. The assistant will suggest possible conditions and recommended first steps.</p>
+
+      <form id="sym-form">
+        <div class="symptom-grid" id="sym-grid" aria-label="Symptom options">
+          <!-- symptom items populated by inline JS -->
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn primary">Check</button>
+          <button type="button" id="clearBtn" class="btn ghost">Clear</button>
+        </div>
+      </form>
+
+      <div style="margin-top:18px;color:var(--muted);font-size:13px">Tip: choose 2–6 symptoms for best suggestions.</div>
+    </section>
+
+    <!-- Right: results -->
+    <aside class="results-box">
+      <div class="panel result-card" style="text-align:center">
+        <div class="muted">Results</div>
+        <div id="resultsArea" style="margin-top:10px;min-height:140px"><div class="muted">No check yet — select symptoms and press Check.</div></div>
+      </div>
+
+      <div class="panel result-card">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div class="muted">Quick Actions</div><div class="badge">Local Demo</div></div>
+        <ul style="margin-top:10px;color:var(--muted);padding-left:18px">
+          <li>Privacy-friendly — runs locally</li>
+          <li>Rule-based demo model (replaceable)</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div>Disclaimer: Educational/demo only. Consult a healthcare professional for diagnosis.</div>
+  </footer>
+
+  <script>
+    // Embedded symptoms + interactive UI purely inside HTML file (no external CSS/JS required)
+    const SYMPTOMS = [
+      "Fever","Cough","Sore throat","Headache","Fatigue","Shortness of breath",
+      "Nausea","Vomiting","Diarrhea","Body ache","Loss of smell","Loss of taste",
+      "Runny nose","Chest pain","Dizziness"
+    ];
+
+    const grid = document.getElementById('sym-grid');
+    function makeItem(s){
+      const id = 'sym-'+s.replace(/\s+/g,'-').toLowerCase();
+      const el = document.createElement('label');
+      el.className = 'sym';
+      el.setAttribute('tabindex', '0');
+      el.innerHTML = `<input type="checkbox" id="${id}" name="symptom" value="${s}" aria-label="${s}"><div style=\"flex:1;font-weight:600\">${s}</div>`;
+      el.addEventListener('click', e=>{
+        const cb = el.querySelector('input');
+        cb.checked = !cb.checked;
+        el.classList.toggle('checked', cb.checked);
+      });
+      // keyboard support
+      el.addEventListener('keydown', e=>{ if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+      return el;
+    }
+
+    SYMPTOMS.forEach(s => grid.appendChild(makeItem(s)));
+
+    // Mocked fetch to backend: uses /predict endpoint if available, otherwise uses client-side mock
+    async function askServer(symptoms){
+      try{
+        const resp = await fetch('/predict', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({symptoms})});
+        if(!resp.ok) throw new Error('no server');
+        const data = await resp.json();
+        return data.predictions || [];
+      }catch(err){
+        // client-side fallback rule-based quick suggestions
+        return clientFallback(symptoms);
+      }
+    }
+
+    function clientFallback(symptoms){
+      const lower = symptoms.map(s=>s.toLowerCase());
+      const DB = [
+        {d:'Common Cold',s:['runny nose','sore throat','cough'],f:['mild','self-limited'],steps:['Rest','Hydration']},
+        {d:'Influenza',s:['fever','headache','body ache','cough'],f:['sudden onset','high fever'],steps:['Rest','Hydration','consult doctor']},
+        {d:'COVID-19',s:['fever','cough','loss of smell','loss of taste','shortness of breath'],f:['variable severity'],steps:['Isolate','Test']},
+        {d:'Gastroenteritis',s:['nausea','vomiting','diarrhea'],f:['GI upset'],steps:['Oral rehydration']},
+        {d:'Migraine',s:['headache','nausea','dizziness'],f:['throbbing pain'],steps:['Rest in dark room']}
+      ];
+      const results = [];
+      DB.forEach(entry => {
+        const common = entry.s.filter(x => lower.includes(x));
+        if(common.length){
+          results.push({disease:entry.d,confidence:common.length/entry.s.length,features:entry.f,recommended_steps:entry.steps});
+        }
+      });
+      results.sort((a,b)=>b.confidence-a.confidence);
+      return results;
+    }
+
+    function renderResults(preds){
+      const area = document.getElementById('resultsArea');
+      if(!preds || preds.length === 0){ area.innerHTML = `<div class="muted">No matches found. Try selecting different symptoms.</div>`; return; }
+      area.innerHTML = '';
+      preds.slice(0,5).forEach(p=>{
+        const card = document.createElement('div'); card.className='result-card';
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:800">${p.disease}</div>
+            <div style="font-weight:700;color:var(--muted)">${Math.round((p.confidence||0)*100)}%</div>
+          </div>
+          <div style="margin-top:8px;color:var(--muted);font-size:13px">Key features: ${(p.features||[]).join(', ')}</div>
+          <ul class="steps">${(p.recommended_steps||[]).map(s=>`<li>${s}</li>`).join('')}</ul>
+        `;
+        area.appendChild(card);
+      });
+    }
+
+    document.getElementById('sym-form').addEventListener('submit', async e=>{
+      e.preventDefault();
+      const checked = Array.from(document.querySelectorAll('input[name="symptom"]:checked')).map(i=>i.value);
+      if(checked.length === 0){ alert('Please select at least one symptom.'); return; }
+      document.getElementById('resultsArea').innerHTML = '<div class="muted">Analyzing…</div>';
+      const preds = await askServer(checked);
+      renderResults(preds);
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', ()=>{
+      document.querySelectorAll('input[name="symptom"]').forEach(i=>i.checked=false);
+      document.querySelectorAll('.sym').forEach(el=>el.classList.remove('checked'));
+      document.getElementById('resultsArea').innerHTML = '<div class="muted">No check yet — select symptoms and press Check.</div>';
+    });
+  </script>
+</body>
+</html>
